@@ -68,14 +68,17 @@ const $=i=>document.getElementById(i),P={c:"Confirmed",p:"News report",t:"Weak s
 const CAT={money:"Money",public:"Public services",data:"Personal data",travel:"Travel & ports",shop:"Shops",work:"Business & apps"};
 const TABS={me:"For me",incidents:"News",government:"Govts",companies:"Companies"};
 const REG=["All places","China & Taiwan","Asia","South America","North America","Europe","Oceania","Africa"];
-const DATES=[["all","All dates"],["week","Past week"],["2026-12","December"],["2026-11","November"],["old","October and older"]];
+const iso=d=>d.toLocaleDateString("en-CA"),NOW=new Date(),WEEK=iso(new Date(NOW-7*864e5));
+const monthAt=k=>new Date(NOW.getFullYear(),NOW.getMonth()-k,1),monthName=k=>monthAt(k).toLocaleDateString("en-US",{month:"long"});
+const CUR=iso(monthAt(0)).slice(0,7),PREV=iso(monthAt(1)).slice(0,7);
+const DATES=[["all","All dates"],["week","Past week"],[CUR,monthName(0)],[PREV,monthName(1)],["old",monthName(2)+" and older"]];
 let D,M,W=[],tab="me",region=REG[0],when="all",cat="all";
 function el(n,t,c){const e=document.createElement(n);if(t)e.textContent=t;if(c)e.className=c;return e}
 function wrap(n,c,...kids){const e=el(n,"",c);e.append(...kids);return e}
 function foot(proof,name,url,...extra){const a=el("a",name);a.href=url;return wrap("div","foot",...extra,el("span",P[proof],proof==="t"||proof==="x"?"weak":""),a)}
 function button(t,on,fn){const b=el("button",t);b.setAttribute("aria-pressed",on);b.onclick=fn;return b}
 const inRegion=r=>region===REG[0]||r[2]===region||r[3]===region||(region==="Australia"&&r[3].startsWith("Australia"))||(region==="China & Taiwan"&&["Mainland China","Taiwan","Hong Kong"].includes(r[3]))||(region==="Africa"&&r[3].includes("Africa"));
-const inDate=r=>when==="all"||(when==="week"?r[0]>="2026-12-10":when==="old"?r[0]<"2026-11":r[0].startsWith(when));
+const inDate=r=>when==="all"||(when==="week"?r[0]>=WEEK:when==="old"?r[0]<PREV:r[0].startsWith(when));
 function placeSelect(){
  const sel=el("select");sel.id="country";sel.setAttribute("aria-label","Country or region");sel.append(new Option("All countries",REG[0]));
  const countries=[...new Set(D.incidents.map(r=>r[3]==="Australia / NZ"?"Australia":r[3]))].filter(c=>!["Asia and Africa","Several countries"].includes(c)).sort();
@@ -157,7 +160,7 @@ function draw(){
   top.append(wrap("div","filters",placeSelect(),dateSelect()),wrap("div","tiles",tile("all","Everything"),...Object.entries(CAT).map(([k,v])=>tile(k,v))),el("div","Tap a box to filter. Counts are entries on this page, not world totals.","mute"));
   if(region==="India")top.append(box("Quick steps in India",["Money taken? Call 1930, or report at cybercrime.gov.in, and tell your bank","Never share an OTP or UPI PIN","After the Kotak outage, it is worth keeping a second way to pay"]));
   const rows=here.filter(r=>cat==="all"||r[10]===cat);
-  groups(list,rows,[["Past week",r=>r[0]>="2026-12-10"],["Early December",r=>r[0]>="2026-12-01"&&r[0]<"2026-12-10"],["November",r=>r[0]>="2026-11-01"&&r[0]<"2026-12-01"],["October and older",r=>r[0]<"2026-11-01"]],incidentCard);
+  groups(list,rows,[["Past week",r=>r[0]>=WEEK],["Earlier in "+monthName(0),r=>r[0]<WEEK&&r[0]>=CUR],[monthName(1),r=>r[0]<WEEK&&r[0]<CUR&&r[0]>=PREV],[monthName(2)+" and older",r=>r[0]<WEEK&&r[0]<PREV]],incidentCard);
   if(!rows.length)list.append(el("p","Nothing on this page matches these filters.","mute"));
  }else if(tab==="government"){
   top.append(box("Advice that keeps coming up",["Keep some cash at home","Keep food, water and medicine for at least 3 days","Have a radio in case phones and internet fail","Use strong, separate passwords and two-step sign-in"]));
@@ -171,7 +174,7 @@ function draw(){
 }
 if(TABS[location.hash.slice(1)])tab=location.hash.slice(1);
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS[h]&&D){tab=h;draw()}});
-Promise.all(["data.json","me.json","warnings.json"].map(u=>fetch(u).then(r=>r.json()))).then(([d,m,w])=>{D=d;M=m;W=w;$("stamp").textContent="Updated "+d.updated+". Does not refresh itself.";draw()}).catch(()=>{$("stamp").textContent="Couldn't load the data. Reload the page."});
+Promise.all(["data.json","me.json","warnings.json"].map(u=>fetch(u).then(r=>r.json()))).then(([d,m,w])=>{D=d;M=m;W=w;$("stamp").textContent="Updated "+d.updated+". Reload for the latest.";draw()}).catch(()=>{$("stamp").textContent="Couldn't load the data. Reload the page."});
 </script>
 </body>
 </html>
