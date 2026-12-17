@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyber watch</title>
+<meta name="claude:search" content="A phone-friendly tracker of cyberattacks and major outages around the world and their effect on the public. It opens on a personal preparedness checklist, then has tabs for incidents, India, government advice and company guidance, with sources.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* Plain-language watch board: overview tiles, then dated cards */
+:root{--bg:#f3f5f7;--card:#fff;--ink:#14212e;--mute:#526272;--line:#d6dee6;--accent:#0b6e75;--atk:#b3261e;--out:#2d5b9e;--unk:#8a5a00;--disp:"IBM Plex Sans Condensed",system-ui,sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161d;--card:#17212b;--ink:#e6edf3;--mute:#9db0c0;--line:#2a3947;--accent:#5ec4c9;--atk:#ff8a80;--out:#8fb8f5;--unk:#e8b556;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f161d;--card:#17212b;--ink:#e6edf3;--mute:#9db0c0;--line:#2a3947;--accent:#5ec4c9;--atk:#ff8a80;--out:#8fb8f5;--unk:#e8b556;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--body)}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font:700 28px/1.1 var(--disp);margin:0}
+h2{font:700 18px var(--disp);margin:22px 0 8px}
+a{color:var(--accent)}
+.mute{color:var(--mute);font-size:13px}
+nav{position:sticky;top:env(safe-area-inset-top,0);background:var(--bg);display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:10px 0;z-index:2}
+nav button{font-size:13px;padding:10px 2px}
+button,select{font:500 14px var(--body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 8px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 8px}
+.tiles button{text-align:left;font-size:13px;line-height:1.25}
+.tiles button:first-child{grid-column:1/-1}
+.tiles button:first-child b{display:inline;margin-right:8px}
+.tiles b{display:block;font:700 22px var(--disp);font-variant-numeric:tabular-nums}
+select{width:100%;margin-top:8px}
+.zip{display:flex;gap:6px;margin:8px 0 4px}
+.zip input{flex:1;min-width:0;font:16px var(--body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+article{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+article h3{font:600 16px/1.3 var(--body);margin:2px 0 4px}
+article p{margin:0 0 8px}
+.meta,.foot{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;color:var(--mute)}
+.tag{font:600 12px var(--disp);border:1px solid currentColor;border-radius:4px;padding:0 6px}
+.o{color:var(--out)}.u,.weak{color:var(--unk)}
+.pill{font:600 13px var(--disp);border:1px solid var(--accent);color:var(--accent);border-radius:99px;padding:0 8px}
+.box{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;margin:4px 0}
+.box ul{margin:6px 0 0;padding-left:18px}
+details{margin:20px 0 8px}
+.item{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:6px}
+.item input{width:24px;height:24px;margin:2px 0 0;flex:none;accent-color:var(--accent)}
+.item label{font-weight:600;display:block}
+.item p{margin:2px 0}
+progress{width:100%;height:10px;accent-color:var(--accent)}
+</style>
+</head>
+<body>
+<main>
+<h1>Cyber watch</h1>
+<div class="mute" id="stamp">Loading…</div>
+<nav id="tabs" aria-label="Sections"></nav>
+<div id="top"></div>
+<div id="list"></div>
+<details>
+<summary>How reliable is each entry?</summary>
+<p class="mute"><b>Confirmed</b>: the organisation or government acknowledged it, as reported by the linked source. <b>News report</b>: reported in the news or by a tracker. <b>Weak source</b>: one minor source or unnamed people. <b>Hackers' claim</b>: only the attackers say so. These labels are a judgement call, and many rest on search excerpts, so open the source before relying on an entry.</p>
+</details>
+<p class="mute">A personal project, not official advice. Check your own county's site.</p>
+<p class="mute">Wider trackers: <a href="https://dysruptionhub.com/">DysruptionHub</a> · <a href="https://outageboard.net/">OutageBoard</a> · <a href="https://konbriefing.com/en-topics/cyber-attacks.html">KonBriefing</a></p>
+</main>
+<script>
+const $=i=>document.getElementById(i),P={c:"Confirmed",p:"News report",t:"Weak source",x:"Hackers' claim"},T={o:"Outage, not an attack",u:"Cause unclear"};
+const CAT={money:"Money",public:"Public services",data:"Personal data",travel:"Travel & ports",shop:"Shops",work:"Business & apps"};
+const TABS={me:"For me",incidents:"News",india:"India",government:"Govts",companies:"Companies"};
+const REG=["All places","China & Taiwan","Asia","South America","North America","Europe","Oceania","Africa"];
+let D,M,tab="me",region=REG[0],cat="all";
+function el(n,t,c){const e=document.createElement(n);if(t)e.textContent=t;if(c)e.className=c;return e}
+function wrap(n,c,...kids){const e=el(n,"",c);e.append(...kids);return e}
+function foot(proof,name,url,...extra){const a=el("a",name);a.href=url;return wrap("div","foot",...extra,el("span",P[proof],proof==="t"||proof==="x"?"weak":""),a)}
+function button(t,on,fn){const b=el("button",t);b.setAttribute("aria-pressed",on);b.onclick=fn;return b}
+const inRegion=r=>region===REG[0]||r[2]===region||(region==="China & Taiwan"&&["Mainland China","Taiwan","Hong Kong"].includes(r[3]))||(region==="Africa"&&r[3].includes("Africa"));
+function groups(list,rows,defs,card){for(const [title,test] of defs){const g=rows.filter(test);if(g.length)list.append(el("h2",title),...g.map(card))}}
+function box(title,items){return wrap("div","box",el("b",title),wrap("ul","",...items.map(t=>el("li",t))))}
+const home=r=>r[3]==="Households"||r[3]==="Public";
+function incidentCard(r){const tag=T[r[6]]?[el("span",T[r[6]],"tag "+r[6])]:[];
+ return wrap("article","",wrap("div","meta",el("span",r[3]+" · "+r[1]+" · "+CAT[r[10]])),el("h3",r[4]),el("p",r[5]),foot(r[7],r[8],r[9],...tag))}
+function govCard(r){return wrap("article","",wrap("div","meta",...(r[2]?[el("span",r[2]+" of supplies".repeat(home(r)),"pill")]:[]),el("span",r[3])),el("h3",r[0]),el("p",r[1]),foot(r[4],r[5],r[6]))}
+function companyCard(r){return wrap("article","",el("h3",r[0]),el("p",r[1]),foot(r[3],r[4],r[5]))}
+const done={},busy={};let local=false,save=null,note="Loading your ticks…";
+const today=()=>new Date().toLocaleDateString("en-CA");
+function link(name,url){const a=el("a",name);a.href=url;return a}
+let place="santarosa",zipMsg="";
+try{place=localStorage.getItem("place")||place}catch(e){}
+const here=()=>M.places.find(p=>p.id===place)||M.places[0];
+const items=()=>{const p=here();return M.groups.map(([title,list])=>{
+ if(title==="At home")return[title+", "+p.days,list.map(i=>i.id==="water"?{...i,d:p.water,by:p.by,url:p.url}:i.id==="food"?{...i,by:p.by,url:p.url}:i.id==="meds"&&p.meds?{...i,d:p.meds,by:p.by,url:p.url}:i)];
+ if(title==="Household plan")return[title,[...list,{...p.alert,id:"alerts-"+p.id}]];
+ return[title,list]})};
+function choose(id){place=id;try{localStorage.setItem("place",id)}catch(e){}draw()}
+function drawMe(top,list){
+ const p=here(),sel=el("select");sel.id="place";sel.setAttribute("aria-label","Your area");
+ M.places.forEach(q=>sel.append(new Option(q.name,q.id,false,q.id===p.id)));sel.onchange=()=>{zipMsg="";choose(sel.value)};
+ const zip=el("input");zip.id="zip";zip.inputMode="numeric";zip.maxLength=5;zip.placeholder="Or type a ZIP code";zip.setAttribute("aria-label","ZIP code");
+ const go=()=>{const z=zip.value.trim();if(!/^\d{5}$/.test(z)){zipMsg="Enter a 5-digit ZIP code.";draw();return}
+  const q=M.places.find(q=>q.zips.some(([a,b])=>+z>=a&&+z<=b));zipMsg=q?"":"No local advice for "+z+" yet, so this is the national advice.";choose(q?q.id:"other")};
+ zip.onkeydown=e=>{if(e.key==="Enter")go()};const btn=el("button","Go");btn.onclick=go;
+ top.append(el("div","Your area","mute"),sel,wrap("div","zip",zip,btn),el("div",zipMsg,"mute"),box("This week",[M.verdict]),wrap("article","",el("p",p.says),wrap("div","foot",el("span","Source:"),link(p.by,p.url))));
+ const bar=el("progress");bar.id="bar";const count=el("b");count.id="count";const st=el("div","","mute");st.id="note";
+ list.append(el("h2","Your checklist"),count,bar,st);
+ for(const [title,rows] of items()){list.append(el("h2",title));
+  for(const it of rows){const c=el("input");c.type="checkbox";c.id="c-"+it.id;c.onchange=()=>toggle(it.id,c.checked);
+   const lab=el("label",it.t);lab.htmlFor=c.id;const when=el("span","","mute");when.id="w-"+it.id;
+   list.append(wrap("div","item",c,wrap("div","",lab,el("p",it.d),wrap("div","foot",el("span","Source:"),link(it.by,it.url),when))))}}
+ list.append(el("h2","What's new that could touch you"),...M.week.filter(w=>!w[4]||w[4].includes(p.id)).map(w=>wrap("article","",el("h3",w[0]),el("p",w[1]),wrap("div","foot",link(w[2],w[3])))));
+ list.append(el("h2","Changes to the advice"),wrap("article","",...M.changes.map(c=>el("p",c[0]+": "+c[1]))),el("p","How long each government says to prepare for is under Govts.","mute"));
+ paint()}
+function paint(){
+ if(tab!=="me"||!M)return;
+ const all=items().flatMap(g=>g[1]),n=all.filter(i=>done[i.id]).length;
+ $("count").textContent=n+" of "+all.length+" done";$("bar").max=all.length;$("bar").value=n;$("note").textContent=note;
+ for(const i of all){const c=$("c-"+i.id);c.checked=!!done[i.id];c.disabled=!save||!!busy[i.id];$("w-"+i.id).textContent=done[i.id]?"· Done "+done[i.id]:""}}
+async function toggle(id,on){
+ busy[id]=1;const before=done[id];if(on)done[id]=today();else delete done[id];paint();
+ try{await save(id,on?done[id]:null)}catch(e){save=null;local=true;const keep={...done};useLocal();Object.assign(done,keep);if(!on)delete done[id];await save()}
+ delete busy[id];paint()}
+function useLocal(){
+ if(save)return;let s={};try{s=JSON.parse(localStorage.getItem("done"))||{}}catch(e){}
+ Object.assign(done,s);note="Ticks are saved on this device only.";
+ save=async()=>{try{localStorage.setItem("done",JSON.stringify(done))}catch(e){}};paint()}
+async function connect(){
+ const t=setTimeout(useLocal,10000);
+ const db=window.claude&&await window.claude.use("db").catch(()=>null);
+ if(!db){clearTimeout(t);useLocal();return}
+ db.collection("done").onSnapshot(snap=>{clearTimeout(t);if(local)return;
+  for(const k in done)if(!busy[k])delete done[k];
+  for(const d of snap.docs)if(!busy[d.id])done[d.id]=String(d.data().on||"");
+  note="Ticks are saved and follow you across devices.";
+  save=(id,on)=>on?db.doc("done/"+id).set({on}):db.doc("done/"+id).delete();paint()},
+  ()=>{clearTimeout(t);save=null;local=true;useLocal()})}
+connect();
+function draw(){
+ $("tabs").replaceChildren(...Object.keys(TABS).map(k=>button(TABS[k],k===tab,()=>{tab=k;history.replaceState(null,"","#"+k);draw();scrollTo(0,0)})));
+ const top=$("top"),list=$("list");top.replaceChildren();list.replaceChildren();
+ if(tab==="me"){
+  drawMe(top,list);
+ }else if(tab==="incidents"){
+  const here=D.incidents.filter(inRegion);
+  const tile=(k,label)=>{const b=button("",cat===k,()=>{cat=cat===k?"all":k;draw()});b.append(el("b",String(k==="all"?here.length:here.filter(r=>r[10]===k).length)),label);return b};
+  const sel=el("select");sel.setAttribute("aria-label","Place");REG.forEach(r=>sel.append(new Option(r,r,false,r===region)));sel.onchange=()=>{region=sel.value;draw()};
+  top.append(wrap("div","tiles",tile("all","Everything"),...Object.entries(CAT).map(([k,v])=>tile(k,v))),el("div","Tap a box to filter. Counts are entries on this page, not world totals.","mute"),sel);
+  const rows=here.filter(r=>cat==="all"||r[10]===cat);
+  groups(list,rows,[["Past week",r=>r[0]>="2026-12-10"],["Early December",r=>r[0]>="2026-12-01"&&r[0]<"2026-12-10"],["November",r=>r[0]>="2026-11-01"&&r[0]<"2026-12-01"],["October and older",r=>r[0]<"2026-11-01"]],incidentCard);
+  if(!rows.length)list.append(el("p","Nothing on this page matches both filters.","mute"));
+ }else if(tab==="india"){
+  top.append(box("Quick steps in India",["Money taken? Call 1930, or report at cybercrime.gov.in, and tell your bank","Never share an OTP or UPI PIN","After the Kotak outage, it is worth keeping a second way to pay"]),el("div","Incidents count as cyberattacks unless a label says otherwise.","mute"));
+  groups(list,D.incidents,[["What happened",r=>r[3]==="India"]],incidentCard);
+  groups(list,D.government,[["What the government says",r=>r[0]==="India"]],govCard);
+  groups(list,D.companies,[["What companies did",r=>r[0].includes("(India)")]],companyCard);
+ }else if(tab==="government"){
+  top.append(box("Advice that keeps coming up",["Keep some cash at home","Keep food, water and medicine for at least 3 days","Have a radio in case phones and internet fail","Use strong, separate passwords and two-step sign-in"]));
+  groups(list,D.government,[["For you at home",home],["For businesses and agencies",r=>!home(r)]],govCard);
+ }else{
+  top.append(box("The common thread",["Distrust unexpected calls, emails and texts","Expect password resets","Expect tools and remote access to be switched off for a while"]));
+  groups(list,D.companies,[["Told staff",r=>r[2]==="Told staff"],["Changed or switched off",r=>r[2]==="Did"],["Told customers",r=>r[2]==="Told customers"],["Advice to everyone",r=>r[2]==="Public advice"]],companyCard);
+ }
+ if(tab==="incidents")$("top").append(el("div","Cyberattack unless a label says otherwise.","mute"));
+}
+if(TABS[location.hash.slice(1)])tab=location.hash.slice(1);
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS[h]&&D){tab=h;draw()}});
+Promise.all(["data.json","me.json"].map(u=>fetch(u).then(r=>r.json()))).then(([d,m])=>{D=d;M=m;$("stamp").textContent="Updated "+d.updated+". Does not refresh itself.";draw()}).catch(()=>{$("stamp").textContent="Couldn't load the data. Reload the page."});
+</script>
+</body>
+</html>
