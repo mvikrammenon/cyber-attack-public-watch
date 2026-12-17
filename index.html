@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cyber watch</title>
-<meta name="claude:search" content="A phone-friendly tracker of cyberattacks and major outages around the world and their effect on the public. It opens on a personal preparedness checklist, then has tabs for incidents, India, government advice and company guidance, with sources.">
+<meta name="claude:search" content="A phone-friendly tracker of cyberattacks and major outages around the world and their effect on the public. It opens on a personal preparedness checklist, then has tabs for incidents (filtered by country and date), government advice, and company guidance and warnings, with sources.">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* Plain-language watch board: overview tiles, then dated cards */
@@ -17,7 +17,7 @@ h1{font:700 28px/1.1 var(--disp);margin:0}
 h2{font:700 18px var(--disp);margin:22px 0 8px}
 a{color:var(--accent)}
 .mute{color:var(--mute);font-size:13px}
-nav{position:sticky;top:env(safe-area-inset-top,0);background:var(--bg);display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:10px 0;z-index:2}
+nav{position:sticky;top:env(safe-area-inset-top,0);background:var(--bg);display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:10px 0;z-index:2}
 nav button{font-size:13px;padding:10px 2px}
 button,select{font:500 14px var(--body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 8px;cursor:pointer}
 button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
@@ -28,6 +28,8 @@ button:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{
 .tiles button:first-child b{display:inline;margin-right:8px}
 .tiles b{display:block;font:700 22px var(--disp);font-variant-numeric:tabular-nums}
 select{width:100%;margin-top:8px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.filters select{min-width:0}
 .zip{display:flex;gap:6px;margin:8px 0 4px}
 .zip input{flex:1;min-width:0;font:16px var(--body);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 article{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
@@ -64,14 +66,27 @@ progress{width:100%;height:10px;accent-color:var(--accent)}
 <script>
 const $=i=>document.getElementById(i),P={c:"Confirmed",p:"News report",t:"Weak source",x:"Hackers' claim"},T={o:"Outage, not an attack",u:"Cause unclear"};
 const CAT={money:"Money",public:"Public services",data:"Personal data",travel:"Travel & ports",shop:"Shops",work:"Business & apps"};
-const TABS={me:"For me",incidents:"News",india:"India",government:"Govts",companies:"Companies"};
+const TABS={me:"For me",incidents:"News",government:"Govts",companies:"Companies"};
 const REG=["All places","China & Taiwan","Asia","South America","North America","Europe","Oceania","Africa"];
-let D,M,tab="me",region=REG[0],cat="all";
+const DATES=[["all","All dates"],["week","Past week"],["2026-12","December"],["2026-11","November"],["old","October and older"]];
+let D,M,W=[],tab="me",region=REG[0],when="all",cat="all";
 function el(n,t,c){const e=document.createElement(n);if(t)e.textContent=t;if(c)e.className=c;return e}
 function wrap(n,c,...kids){const e=el(n,"",c);e.append(...kids);return e}
 function foot(proof,name,url,...extra){const a=el("a",name);a.href=url;return wrap("div","foot",...extra,el("span",P[proof],proof==="t"||proof==="x"?"weak":""),a)}
 function button(t,on,fn){const b=el("button",t);b.setAttribute("aria-pressed",on);b.onclick=fn;return b}
-const inRegion=r=>region===REG[0]||r[2]===region||(region==="China & Taiwan"&&["Mainland China","Taiwan","Hong Kong"].includes(r[3]))||(region==="Africa"&&r[3].includes("Africa"));
+const inRegion=r=>region===REG[0]||r[2]===region||r[3]===region||(region==="Australia"&&r[3].startsWith("Australia"))||(region==="China & Taiwan"&&["Mainland China","Taiwan","Hong Kong"].includes(r[3]))||(region==="Africa"&&r[3].includes("Africa"));
+const inDate=r=>when==="all"||(when==="week"?r[0]>="2026-12-10":when==="old"?r[0]<"2026-11":r[0].startsWith(when));
+function placeSelect(){
+ const sel=el("select");sel.id="country";sel.setAttribute("aria-label","Country or region");sel.append(new Option("All countries",REG[0]));
+ const countries=[...new Set(D.incidents.map(r=>r[3]==="Australia / NZ"?"Australia":r[3]))].filter(c=>!["Asia and Africa","Several countries"].includes(c)).sort();
+ for(const [label,names] of [["Countries",countries],["Regions",REG.slice(1)]]){const g=el("optgroup");g.label=label;names.forEach(n=>g.append(new Option(n,n,false,n===region)));sel.append(g)}
+ sel.onchange=()=>{region=sel.value;draw()};return sel}
+function dateSelect(){
+ const sel=el("select");sel.id="when";sel.setAttribute("aria-label","Date");DATES.forEach(([v,n])=>sel.append(new Option(n,v,false,v===when)));
+ sel.onchange=()=>{when=sel.value;draw()};return sel}
+function warningCard(w){
+ const links=w.links.map(([n,u])=>link(n,u));
+ return wrap("article","",wrap("div","meta",el("span",w.date)),el("h3",w.title),el("p",w.text),el("p",w.forecast),wrap("div","foot",...links))}
 function groups(list,rows,defs,card){for(const [title,test] of defs){const g=rows.filter(test);if(g.length)list.append(el("h2",title),...g.map(card))}}
 function box(title,items){return wrap("div","box",el("b",title),wrap("ul","",...items.map(t=>el("li",t))))}
 const home=r=>r[3]==="Households"||r[3]==="Public";
@@ -137,22 +152,18 @@ function draw(){
  if(tab==="me"){
   drawMe(top,list);
  }else if(tab==="incidents"){
-  const here=D.incidents.filter(inRegion);
+  const here=D.incidents.filter(r=>inRegion(r)&&inDate(r));
   const tile=(k,label)=>{const b=button("",cat===k,()=>{cat=cat===k?"all":k;draw()});b.append(el("b",String(k==="all"?here.length:here.filter(r=>r[10]===k).length)),label);return b};
-  const sel=el("select");sel.setAttribute("aria-label","Place");REG.forEach(r=>sel.append(new Option(r,r,false,r===region)));sel.onchange=()=>{region=sel.value;draw()};
-  top.append(wrap("div","tiles",tile("all","Everything"),...Object.entries(CAT).map(([k,v])=>tile(k,v))),el("div","Tap a box to filter. Counts are entries on this page, not world totals.","mute"),sel);
+  top.append(wrap("div","filters",placeSelect(),dateSelect()),wrap("div","tiles",tile("all","Everything"),...Object.entries(CAT).map(([k,v])=>tile(k,v))),el("div","Tap a box to filter. Counts are entries on this page, not world totals.","mute"));
+  if(region==="India")top.append(box("Quick steps in India",["Money taken? Call 1930, or report at cybercrime.gov.in, and tell your bank","Never share an OTP or UPI PIN","After the Kotak outage, it is worth keeping a second way to pay"]));
   const rows=here.filter(r=>cat==="all"||r[10]===cat);
   groups(list,rows,[["Past week",r=>r[0]>="2026-12-10"],["Early December",r=>r[0]>="2026-12-01"&&r[0]<"2026-12-10"],["November",r=>r[0]>="2026-11-01"&&r[0]<"2026-12-01"],["October and older",r=>r[0]<"2026-11-01"]],incidentCard);
-  if(!rows.length)list.append(el("p","Nothing on this page matches both filters.","mute"));
- }else if(tab==="india"){
-  top.append(box("Quick steps in India",["Money taken? Call 1930, or report at cybercrime.gov.in, and tell your bank","Never share an OTP or UPI PIN","After the Kotak outage, it is worth keeping a second way to pay"]),el("div","Incidents count as cyberattacks unless a label says otherwise.","mute"));
-  groups(list,D.incidents,[["What happened",r=>r[3]==="India"]],incidentCard);
-  groups(list,D.government,[["What the government says",r=>r[0]==="India"]],govCard);
-  groups(list,D.companies,[["What companies did",r=>r[0].includes("(India)")]],companyCard);
+  if(!rows.length)list.append(el("p","Nothing on this page matches these filters.","mute"));
  }else if(tab==="government"){
   top.append(box("Advice that keeps coming up",["Keep some cash at home","Keep food, water and medicine for at least 3 days","Have a radio in case phones and internet fail","Use strong, separate passwords and two-step sign-in"]));
   groups(list,D.government,[["For you at home",home],["For businesses and agencies",r=>!home(r)]],govCard);
  }else{
+  if(W.length)top.append(el("h2","Warnings"),...W.map(warningCard),el("h2","Company guidance"));
   top.append(box("The common thread",["Distrust unexpected calls, emails and texts","Expect password resets","Expect tools and remote access to be switched off for a while"]));
   groups(list,D.companies,[["Told staff",r=>r[2]==="Told staff"],["Changed or switched off",r=>r[2]==="Did"],["Told customers",r=>r[2]==="Told customers"],["Advice to everyone",r=>r[2]==="Public advice"]],companyCard);
  }
@@ -160,7 +171,7 @@ function draw(){
 }
 if(TABS[location.hash.slice(1)])tab=location.hash.slice(1);
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS[h]&&D){tab=h;draw()}});
-Promise.all(["data.json","me.json"].map(u=>fetch(u).then(r=>r.json()))).then(([d,m])=>{D=d;M=m;$("stamp").textContent="Updated "+d.updated+". Does not refresh itself.";draw()}).catch(()=>{$("stamp").textContent="Couldn't load the data. Reload the page."});
+Promise.all(["data.json","me.json","warnings.json"].map(u=>fetch(u).then(r=>r.json()))).then(([d,m,w])=>{D=d;M=m;W=w;$("stamp").textContent="Updated "+d.updated+". Does not refresh itself.";draw()}).catch(()=>{$("stamp").textContent="Couldn't load the data. Reload the page."});
 </script>
 </body>
 </html>
