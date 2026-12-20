@@ -1,5 +1,5 @@
 {
-"updated":"19 Dec 2026",
+"updated":"20 Dec 2026",
 "incidents":[
 ["2026-12-17","Dec 17","North America","USA","State Department systems offline","Some systems taken offline after a 'potential security incident', per an internal memo Reuters reported. Scope and any data loss not disclosed.","u","t","ZeroHedge (relaying Reuters)","https://www.zerohedge.com/geopolitical/second-hack-weeks-state-department-takes-some-systems-offline-amid-potential-security","public",{"checked":"2026-12-19","how":"excerpt","open":true,"passes":1,"next":"2026-12-21"}],
 ["2026-12-16","Dec 16","South America","Brazil","gov.br login outage","Pensions, tax and employer-payroll services hit by errors and failed logins. Pages were loading again that afternoon. No official cause given.","u","p","Espaço do Povo","https://espacodopovo.com.br/gov-br-fora-do-ar/","public",{"checked":"2026-12-19","how":"page","open":false,"passes":2,"next":"2026-12-21"}],

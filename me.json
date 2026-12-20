@@ -14,6 +14,7 @@
 ["Household plan",[{"id":"contact","t":"Contact and meeting place","d":"An out-of-area person, numbers written down.","by":"Canada","url":"https://www.cyber.gc.ca/en/guidance/digital-disruption-checklist","check":{"checked":"2026-12-17","how":"page","open":false,"passes":1,"next":"2027-01-16"}},{"id":"paper","t":"Printed records","d":"Insurance, ID, bank phone numbers.","by":"Canada","url":"https://www.cyber.gc.ca/en/guidance/digital-disruption-checklist","check":{"checked":"2026-12-17","how":"page","open":false,"passes":1,"next":"2027-01-16"}}]]
 ],
 "changes":[
+["Dec 20","No entries re-checked: source pages could not be opened this run, so existing entries are unchanged and still due. Nothing new added."],
 ["Dec 19","Re-checked 25 incidents. Corrected Woolworths timing, Czech, Caixa and others; added State Department."],
 ["Dec 16","Added local targets for California places."],
 ["Dec 8","Canada published a household checklist with a 72-hour minimum (updated Dec 15)."]
