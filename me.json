@@ -15,6 +15,7 @@
 ["Household plan",[{"id":"contact","t":"Contact and meeting place","d":"An out-of-area person, numbers written down.","by":"Canada","url":"https://www.cyber.gc.ca/en/guidance/digital-disruption-checklist","check":{"checked":"2026-12-17","how":"page","open":false,"passes":1,"next":"2027-01-16"}},{"id":"paper","t":"Printed records","d":"Insurance, ID, bank phone numbers.","by":"Canada","url":"https://www.cyber.gc.ca/en/guidance/digital-disruption-checklist","check":{"checked":"2026-12-17","how":"page","open":false,"passes":1,"next":"2027-01-16"}}]]
 ],
 "changes":[
+["Dec 23","Added 1 incident (Alaska and Utah state payroll and payment systems, from search results only). The fetch tool was blocked this run, so no due source page could be re-opened; older entries are unchanged and still due. Nothing new for California."],
 ["Dec 22","Added 7 incidents from Dec 6-18 (Belgium tax data, Ardian, Ryanair/Jet2 booking data, Abbott, Munich Re, a Paris clinic, LG Energy). Most due source pages could not be opened again, so 25 older entries are unchanged and still due. Nothing new for California."],
 ["Dec 21","Added 12 incidents, 3 of them in California, and re-checked 6 (Principal logins are back). Many source pages could not be opened, so most due entries are still waiting."],
 ["Dec 20","No entries re-checked: source pages could not be opened this run, so existing entries are unchanged and still due. Nothing new added."],
