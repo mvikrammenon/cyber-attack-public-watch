@@ -1,5 +1,5 @@
 {
-"updated":"24 Dec 2026",
+"updated":"25 Dec 2026",
 "incidents":[
 ["2026-12-22","Reported Dec 22","Europe","France","Fnac-Darty customer data","The retailer says attackers used a flaw in one of its applications to see customers' names and postal addresses. It says passwords and bank details were not affected.","a","c","NewsBytes","https://www.newsbytesapp.com/news/science/from-ikea-to-portugal-s-biggest-bank-cyberattacks-rattle-europe/story","shop",{"checked":"2026-12-24","how":"page","open":false,"passes":1,"next":"2026-12-28"}],
 ["2026-12-22","Reported Dec 22","Europe","France","IKEA review platform (Yotpo) data exposed","Ingka Group (IKEA) confirmed a breach at Yotpo, a third-party review platform. Reviewers' names or usernames and email addresses were exposed. Watch for phishing emails.","a","c","NewsBytes","https://www.newsbytesapp.com/news/science/from-ikea-to-portugal-s-biggest-bank-cyberattacks-rattle-europe/story","shop",{"checked":"2026-12-24","how":"page","open":false,"passes":1,"next":"2026-12-28"}],
